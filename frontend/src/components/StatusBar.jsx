@@ -1,10 +1,12 @@
 const STATE_LABEL = {
   disconnected: 'Backend tidak terhubung',
+  loading: 'Memuat model...',
   idle: 'Siap',
   listening: 'Listening',
   speech: 'Speech detected',
-  processing: 'Processing',
   paused: 'Paused',
+  stopped: 'Selesai',
+  error: 'Error',
 }
 
 // Status, latency, dan RTF (FR-31, FR-32).

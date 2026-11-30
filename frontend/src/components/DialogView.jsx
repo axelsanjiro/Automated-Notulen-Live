@@ -20,7 +20,7 @@ export default function DialogView({ lines }) {
         return (
           <li key={line.utt_id} className="flex items-start gap-3">
             <span className="w-12 shrink-0 pt-0.5 font-mono text-xs text-slate-400">{formatTime(line.audio_start)}</span>
-            <SpeakerBadge name={line.speaker} provisional={!isFinal && !line.speaker_final} />
+            {line.speaker && <SpeakerBadge name={line.speaker} provisional={!isFinal && !line.speaker_final} />}
             <p className="leading-relaxed text-slate-900">
               {isFinal ? line.text : line.committed}{' '}
               {!isFinal && <span className="text-slate-400">{line.tentative}</span>}

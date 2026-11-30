@@ -409,6 +409,7 @@ Beban komputasi naik seiring panjang utterance, karena buffer ditranskripsi ulan
 | `condition_on_previous_text` | False | False | Mengurangi halusinasi berulang |
 | `initial_prompt` | glosarium (termasuk istilah Inggris) + nama peserta | sama | Membantu ejaan nama orang, istilah teknis, dan istilah Inggris di tengah kalimat Indonesia |
 | `vad_filter` | False | False | VAD sudah dilakukan di Tahap 3 |
+| `without_timestamps` | False | False | Mode tanpa timestamp + `initial_prompt` terbukti memotong teks setelah kalimat pertama (diuji pada rekaman tim). Mode timestamp memberi teks lengkap dengan waktu decode hampir sama |
 | `no_speech_threshold` | 0,6 | 0,6 | Membuang segmen yang diprediksi tidak berisi bicara |
 
 Nama peserta dimasukkan ke `initial_prompt` karena nama orang (proper noun) termasuk kesalahan paling umum pada ASR. Pengaruhnya diukur di eksperimen X3.

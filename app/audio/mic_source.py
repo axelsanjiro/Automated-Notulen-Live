@@ -1,11 +1,10 @@
 """Capture mikrofon secara streaming (FR-10, Bagian 8.1).
 
-Tanggung jawab:
-- Membuka sounddevice.InputStream 16 kHz mono float32 dengan blok 512 sampel (32 ms).
-- Callback HANYA menyalin blok ke antrian. Jangan memproses apa pun di callback,
-  karena itu menyebabkan audio drop (Bagian 7.2).
-- Menyediakan antarmuka yang sama dengan ReplaySource supaya pipeline tidak perlu
-  tahu asal audionya (FR-42).
+- sounddevice.InputStream 16 kHz mono float32, blok 512 sampel (32 ms).
+- Callback HANYA menyalin blok ke antrian. Pemrosesan di callback menyebabkan
+  audio drop (Bagian 7.2).
+- Antarmuka sama dengan ReplaySource: start(), stop(), dan antrian `blocks`
+  yang berisi np.ndarray (block_size,) float32, diakhiri None saat berhenti.
 """
 
 from __future__ import annotations
@@ -20,11 +19,31 @@ class MicSource:
         self.sample_rate = sample_rate
         self.block_size = block_size
         self.device = device
-        self.blocks: "queue.Queue[np.ndarray]" = queue.Queue()
+        self.blocks: "queue.Queue[np.ndarray | None]" = queue.Queue()
+        self.overflows = 0
+        self._stream = None
+
+    def _callback(self, indata, frames, time_info, status) -> None:
+        if status.input_overflow:
+            self.overflows += 1
+        self.blocks.put(indata[:, 0].copy())
 
     def start(self) -> None:
-        """Mulai capture. Setiap blok float32 berukuran (block_size,) masuk ke self.blocks."""
-        raise NotImplementedError
+        import sounddevice as sd
+
+        self._stream = sd.InputStream(
+            samplerate=self.sample_rate,
+            blocksize=self.block_size,
+            channels=1,
+            dtype="float32",
+            device=self.device,
+            callback=self._callback,
+        )
+        self._stream.start()
 
     def stop(self) -> None:
-        raise NotImplementedError
+        if self._stream is not None:
+            self._stream.stop()
+            self._stream.close()
+            self._stream = None
+        self.blocks.put(None)

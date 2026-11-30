@@ -26,6 +26,7 @@ asr:
   partial_beam_size: 1
   final_beam_size: 5
   condition_on_previous_text: false
+  without_timestamps: false # true + initial_prompt terbukti memotong teks setelah kalimat pertama (uji 30-11)
   no_speech_threshold: 0.6
   glossary:                 # FR-15: dipakai sebagai initial_prompt bersama nama peserta
     - rundown

@@ -10,9 +10,11 @@ Requirements lengkap, pipeline, dan rencana eksperimen: [`docs/Requirements_Notu
 |---|---|
 | Config (`config/default.yaml`) | Selesai, berisi nilai awal dari requirements |
 | Benchmark kecepatan ASR (`scripts/benchmark_asr.py`) | Selesai, bisa dipakai |
-| Backend FastAPI + WebSocket (`app/server.py`) | Kerangka berjalan, pipeline belum disambungkan |
-| Frontend React + Tailwind (`frontend/`) | Kerangka berjalan: tampilan dialog, status, tombol |
-| Audio capture, VAD, streaming ASR, kalibrasi, speaker ID | Kerangka (`NotImplementedError`) |
+| Audio capture (mic + replay), VAD, streaming ASR, recorder | Selesai, diuji dengan replay rekaman |
+| Backend FastAPI + WebSocket (`app/server.py`) | Selesai: start/pause/resume/stop, event partial/final/status |
+| Frontend React + Tailwind (`frontend/`) | Transkrip live, status, latency, RTF, tombol kontrol |
+| Kalibrasi dan identifikasi speaker | Belum (`speaker/identify.py` sudah berisi logika pencocokan) |
+| Edit dan export notulen | Belum |
 | Script evaluasi (`eval/`) | Kerangka |
 
 ## Setup
@@ -66,6 +68,15 @@ python scripts/benchmark_asr.py --audio path\ke\rekaman.wav --device cuda
 ```
 
 Hasil disimpan di `results/`. Rekaman disimpan di `data/benchmark/` (tidak di-commit).
+
+### Uji pipeline di terminal (tanpa UI)
+
+```powershell
+python scripts/live_transcribe.py --mic                 # bicara, Ctrl+C untuk berhenti
+python scripts/live_transcribe.py --replay rekaman.wav  # putar file dengan ritme real-time
+```
+
+Audio dan log event setiap sesi tersimpan di `data/sessions/<id>/`.
 
 ### Aplikasi (mode development)
 
