@@ -1,0 +1,57 @@
+# Semua parameter pipeline Notulen Live (FR-43).
+# Nilai di sini adalah NILAI AWAL dari dokumen requirements (Bagian 8).
+# Ubah lewat eksperimen, lalu catat alasan perubahannya di laporan.
+
+audio:
+  sample_rate: 16000        # Bagian 8.1: Whisper, Silero VAD, dan ECAPA dilatih pada 16 kHz
+  channels: 1
+  block_size: 512           # 32 ms, ukuran frame Silero VAD v5 pada 16 kHz
+  input_device: null        # null = mic default Windows. Lihat: python -m sounddevice
+
+vad:
+  threshold_on: 0.5
+  threshold_off: 0.35
+  min_speech_ms: 250
+  min_silence_ms: 600       # eksperimen X5: 400 / 600 / 900
+  pre_roll_ms: 300
+  max_utterance_s: 15
+
+asr:
+  model: base               # D3: default aman untuk CPU. Naik ke small hanya jika X1 memenuhi NFR-01/02
+  device: cpu               # D2: cpu (default) / cuda (opsional, MX450)
+  compute_type: int8        # int8 untuk cpu, float16 untuk cuda
+  cpu_threads: 0            # 0 = default CTranslate2
+  language: id              # D1
+  partial_step_s: 0.8
+  partial_beam_size: 1
+  final_beam_size: 5
+  condition_on_previous_text: false
+  no_speech_threshold: 0.6
+  glossary:                 # FR-15: dipakai sebagai initial_prompt bersama nama peserta
+    - rundown
+    - budget
+    - deadline
+    - follow up
+
+speaker:
+  model: speechbrain/spkrec-ecapa-voxceleb
+  enroll_target_s: 15       # eksperimen X2: 5 / 15 / 30
+  enroll_window_s: 3.0
+  enroll_hop_s: 1.5
+  enroll_min_speech_ratio: 0.6   # FR-03
+  threshold: 0.45           # eksperimen X4: 0.3 - 0.6
+  margin: 0.05
+  provisional_min_s: 1.5    # FR-21
+  short_utterance_s: 0.8
+
+transcript:
+  merge_same_speaker_gap_s: 1.5   # hanya untuk tampilan (Bagian 8.7)
+
+storage:
+  data_dir: data
+  sessions_dir: data/sessions
+  enroll_dir: data/enroll
+
+server:
+  host: 127.0.0.1
+  port: 8000

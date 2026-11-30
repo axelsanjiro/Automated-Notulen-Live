@@ -1,0 +1,16 @@
+model,device,compute_type,kind,beam,window_s,median_s,min_s,max_s,rtf
+tiny,cpu,int8,partial,1,1.6,0.359,0.344,0.469,0.224
+tiny,cpu,int8,partial,1,4.0,0.34,0.339,0.363,0.085
+tiny,cpu,int8,partial,1,8.0,0.369,0.365,0.412,0.046
+tiny,cpu,int8,partial,1,15.0,0.461,0.448,0.468,0.031
+tiny,cpu,int8,final,5,25.0,0.809,0.809,0.809,0.032
+base,cpu,int8,partial,1,1.6,0.614,0.602,0.722,0.384
+base,cpu,int8,partial,1,4.0,0.685,0.66,0.733,0.171
+base,cpu,int8,partial,1,8.0,0.716,0.715,0.734,0.09
+base,cpu,int8,partial,1,15.0,0.864,0.862,0.898,0.058
+base,cpu,int8,final,5,25.0,1.725,1.725,1.725,0.069
+small,cpu,int8,partial,1,1.6,1.746,1.724,1.793,1.092
+small,cpu,int8,partial,1,4.0,1.86,1.825,1.872,0.465
+small,cpu,int8,partial,1,8.0,2.019,1.987,2.036,0.252
+small,cpu,int8,partial,1,15.0,2.595,2.52,2.732,0.173
+small,cpu,int8,final,5,25.0,4.299,4.299,4.299,0.172

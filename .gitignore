@@ -1,0 +1,64 @@
+# ============================================================
+# Data pribadi (NFR-07): rekaman suara, profil suara, ground truth,
+# data user testing. JANGAN PERNAH di-commit.
+# ============================================================
+data/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.npy
+*.npz
+
+# ============================================================
+# Python
+# ============================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ============================================================
+# Model yang terunduh (diunduh ulang otomatis saat dipakai)
+# ============================================================
+models/
+pretrained_models/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# ============================================================
+# Frontend (React + Vite)
+# ============================================================
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ============================================================
+# Log, secret, dan file sementara
+# ============================================================
+*.log
+.env
+.env.*
+!.env.example
+*.tmp
+_*_tmp.py
+
+# ============================================================
+# Editor dan OS
+# ============================================================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

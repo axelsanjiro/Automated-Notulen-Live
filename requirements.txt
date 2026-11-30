@@ -1,0 +1,28 @@
+# Python 3.11. Pasang PyTorch CPU lebih dulu (lihat README), lalu:
+#   pip install -r requirements.txt
+
+# Audio
+sounddevice
+soundfile
+numpy
+scipy
+
+# Model (semua berjalan lokal)
+faster-whisper
+silero-vad
+speechbrain
+torch
+torchaudio
+
+# Backend
+fastapi
+uvicorn[standard]
+pyyaml
+
+# Export
+python-docx
+
+# Evaluasi
+jiwer
+pandas
+matplotlib
