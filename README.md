@@ -18,10 +18,16 @@ Final project COMP6822001 Speech Recognition. Requirements lengkap, penjelasan p
 
 ```powershell
 cd notulen-live
-.\.venv\Scripts\Activate.ps1        # atau: conda activate .\.venv
 cd frontend; npm run build; cd ..   # cukup sekali, ulangi jika kode frontend berubah
-python -m uvicorn app.server:app --port 8000
+
+# Jalankan server dengan Python dari .venv (pilih sesuai cara .venv dibuat):
+.\.venv\python.exe -m uvicorn app.server:app --port 8000           # .venv dibuat dengan conda
+.\.venv\Scripts\python.exe -m uvicorn app.server:app --port 8000   # .venv dibuat dengan python -m venv
 ```
+
+> **Penting:** jangan jalankan dengan `python` biasa kecuali environment sudah aktif (`conda activate .\.venv` atau `.\.venv\Scripts\Activate.ps1`). Kalau tidak, yang terpanggil adalah Python sistem. Gejalanya: log server menampilkan `GET /ws 404` dan `No supported WebSocket library detected`, lalu UI menampilkan "Backend tidak terhubung".
+>
+> Semua perintah `python ...` di bawah juga mengasumsikan environment sudah aktif. Kalau belum, ganti `python` dengan path di atas.
 
 Buka **http://localhost:8000** lalu tunggu status di bawah berubah dari "Memuat model..." menjadi **"Siap"** (bisa sampai sekitar 1 menit).
 
@@ -56,6 +62,16 @@ conda activate .\.venv
 ```
 
 Tanpa aktivasi, panggil Python langsung: `.\.venv\Scripts\python.exe` (venv) atau `.\.venv\python.exe` (conda).
+
+Cek environment sudah benar:
+
+```powershell
+python -c "import sys, websockets, faster_whisper; print(sys.executable)"
+```
+
+Path yang tercetak harus berada di dalam folder `.venv`. Jika muncul `ModuleNotFoundError` atau path ke Python sistem, environment belum aktif.
+
+Jika `conda activate` tidak dikenali di terminal VS Code, jalankan sekali `conda init powershell` lalu buka terminal baru, atau pakai path langsung di atas.
 
 ### 2. Library Python
 
@@ -167,6 +183,7 @@ Teks asli dari sistem selalu tetap di `events.jsonl`. WER dan akurasi speaker di
 |---|---|
 | Status tetap "Memuat model..." | Pertama kali, model sedang diunduh. Cek output terminal server |
 | "Backend tidak terhubung" | Server belum jalan atau sudah mati. Jalankan ulang perintah `uvicorn` |
+| Log server: `GET /ws 404` dan `No supported WebSocket library detected` | `python` yang terpanggil bukan Python dari `.venv`. Aktifkan environment, atau jalankan langsung `.\.venv\python.exe -m uvicorn app.server:app --port 8000` (conda) / `.\.venv\Scripts\python.exe ...` (venv) |
 | Halaman http://localhost:8000 kosong / 404 | Frontend belum di-build: `cd frontend; npm run build` |
 | Mikrofon salah atau tidak terdeteksi | `python -m sounddevice`, lalu isi nomor device di `audio.input_device` |
 | Banyak label "Unknown" | Kalibrasi ulang di ruangan dan jarak mic yang sama dengan rapat, atau turunkan `speaker.threshold` |
