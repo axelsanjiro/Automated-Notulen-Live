@@ -7,6 +7,9 @@ Strategi incremental re-decoding per utterance:
    prefix) menjadi committed dan tidak berubah lagi. Sisanya tentative.
 3. Saat utterance selesai, decode sekali lagi dengan beam 5 -> final.
 
+Two-pass: partial memakai model kecil yang cepat (asr.model), final memakai model
+yang lebih akurat (asr.final_model). Partial hanya preview, teks notulen berasal dari final.
+
 initial_prompt = glosarium (asr.glossary) + nama peserta.
 Filter halusinasi: hasil final dibuang jika kosong, hanya tanda baca, atau
 diprediksi tidak berisi bicara dengan confidence rendah. Alasannya dicatat.
@@ -52,6 +55,8 @@ class AsrResult:
     dropped_reason: str | None = None
     avg_logprob: float | None = None
     no_speech_prob: float | None = None
+    model_name: str | None = None
+    temperature: float | None = None  # temperature yang akhirnya dipakai (> 0 berarti terjadi fallback)
 
     @property
     def text(self) -> str:
@@ -69,6 +74,7 @@ class StreamingAsr:
         self.cfg = cfg
         self.participant_names = participant_names or []
         self.model = None
+        self.final_model = None
         self._states: dict[int, _UttState] = {}
 
     @property
@@ -78,21 +84,29 @@ class StreamingAsr:
             return None
         return "Rapat organisasi. " + ", ".join(terms) + "."
 
+    @property
+    def final_model_name(self) -> str:
+        return self.cfg.get("final_model") or self.cfg["model"]
+
     def load(self) -> None:
         from faster_whisper import WhisperModel
 
-        self.model = WhisperModel(
-            self.cfg["model"],
-            device=self.cfg["device"],
-            compute_type=self.cfg["compute_type"],
-            cpu_threads=self.cfg.get("cpu_threads", 0),
-        )
-        # Warm-up supaya decode pertama saat sesi tidak lebih lambat dari biasanya.
-        self._decode(np.zeros(16000, dtype=np.float32), beam=1)
+        def make(name: str):
+            return WhisperModel(name, device=self.cfg["device"], compute_type=self.cfg["compute_type"],
+                                cpu_threads=self.cfg.get("cpu_threads", 0))
 
-    def _decode(self, audio: np.ndarray, beam: int):
-        segments, _ = self.model.transcribe(
+        self.model = make(self.cfg["model"])
+        self.final_model = self.model if self.final_model_name == self.cfg["model"] else make(self.final_model_name)
+        # Warm-up supaya decode pertama saat sesi tidak lebih lambat dari biasanya.
+        silence = np.zeros(16000, dtype=np.float32)
+        self._decode(silence, beam=1)
+        if self.final_model is not self.model:
+            self._decode(silence, beam=1, model=self.final_model)
+
+    def _decode(self, audio: np.ndarray, beam: int, model=None, temperatures=None):
+        segments, _ = (model or self.model).transcribe(
             audio,
+            temperature=list(temperatures if temperatures is not None else [0.0]),
             language=self.cfg["language"],
             beam_size=beam,
             condition_on_previous_text=self.cfg.get("condition_on_previous_text", False),
@@ -105,7 +119,8 @@ class StreamingAsr:
 
     def partial(self, utt_id: int, audio: np.ndarray) -> AsrResult:
         t0 = time.perf_counter()
-        segments = self._decode(audio, beam=self.cfg["partial_beam_size"])
+        segments = self._decode(audio, beam=self.cfg["partial_beam_size"],
+                                temperatures=self.cfg.get("partial_temperatures", [0.0]))
         decode_s = time.perf_counter() - t0
         words = " ".join(s.text.strip() for s in segments).split()
 
@@ -120,9 +135,13 @@ class StreamingAsr:
         return AsrResult(utt_id, " ".join(st.committed_words), " ".join(tentative), False,
                          decode_s, len(audio) / 16000)
 
-    def final(self, utt_id: int, audio: np.ndarray) -> AsrResult:
+    def final(self, utt_id: int, audio: np.ndarray, use_fast_model: bool = False) -> AsrResult:
+        """use_fast_model: pakai model partial (utterance pendek atau antrean menumpuk)."""
+        model = self.model if use_fast_model else self.final_model
+        model_name = self.cfg["model"] if use_fast_model else self.final_model_name
         t0 = time.perf_counter()
-        segments = self._decode(audio, beam=self.cfg["final_beam_size"])
+        segments = self._decode(audio, beam=self.cfg["final_beam_size"], model=model,
+                                temperatures=self.cfg.get("final_temperatures", [0.0, 0.4]))
         decode_s = time.perf_counter() - t0
         self._states.pop(utt_id, None)
 
@@ -131,7 +150,9 @@ class StreamingAsr:
         no_speech = float(np.max([s.no_speech_prob for s in segments])) if segments else None
         reason = self._hallucination_reason(text, avg_logprob, no_speech)
         return AsrResult(utt_id, "" if reason else text, "", True, decode_s, len(audio) / 16000,
-                         dropped_reason=reason, avg_logprob=avg_logprob, no_speech_prob=no_speech)
+                         dropped_reason=reason, avg_logprob=avg_logprob, no_speech_prob=no_speech,
+                         model_name=model_name,
+                         temperature=max((s.temperature for s in segments), default=None))
 
     def _hallucination_reason(self, text: str, avg_logprob: float | None, no_speech: float | None) -> str | None:
         core = re.sub(r"[^\w\s]", "", text.lower()).strip()

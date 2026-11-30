@@ -42,7 +42,7 @@ class SessionRecorder:
         with self._lock:
             if self._events is not None:
                 self._events.write(json.dumps(event, ensure_ascii=False) + "\n")
-                self._events.flush()
+                self._events.flush()  # langsung ke disk: editor bisa membaca log segera setelah sesi berhenti
 
     def close(self) -> None:
         with self._lock:

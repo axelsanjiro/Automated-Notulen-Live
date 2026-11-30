@@ -401,7 +401,7 @@ Beban komputasi naik seiring panjang utterance, karena buffer ditranskripsi ulan
 
 | Parameter | Partial | Final | Keterangan |
 |---|---|---|---|
-| Model | `base` (default) | sama | Pilihan aman untuk CPU. Naik ke `small` hanya jika hasil X1 di laptop demo menunjukkan latency masih memenuhi NFR-01 dan NFR-02 |
+| Model | `base` | `small` | **Two-pass:** partial memakai model cepat sebagai preview, final memakai model yang lebih akurat sebagai teks notulen. Di laptop demo (CPU), `small` jelas lebih akurat untuk bahasa Indonesia, tapi terlalu lambat untuk partial |
 | `device` | `cpu` (default) / `cuda` (opsional) | sama | Default CPU supaya tidak bergantung pada GPU dan instalasi CUDA |
 | `compute_type` | `int8` (CPU) / `float16` (GPU) | sama | int8 lebih cepat di CPU dengan penurunan akurasi kecil |
 | `beam_size` | 1 (greedy) | 5 | Partial butuh cepat, final butuh akurat |
@@ -832,7 +832,7 @@ Di akhir laporan, sertakan AI Usage Declaration sesuai teks di Bagian 21.8 docx.
 |---|---|---|---|
 | D1 | Bahasa meeting | Bahasa Indonesia (`language="id"`). Istilah Inggris didukung sebisanya lewat glosarium di `initial_prompt`. Jika tetap tidak akurat, cukup bahasa Indonesia | Setting ASR, teks kalibrasi, aturan ground truth, kategori error "istilah Inggris" |
 | D2 | Hardware | Konfigurasi default harus aman untuk CPU tanpa GPU, dengan menerima sedikit penurunan akurasi demi real-time | NFR-06, parameter `device` |
-| D3 | Ukuran model Whisper | `base` + `int8` di CPU sebagai default. Naik ke `small` hanya jika pengukuran di laptop demo masih memenuhi target latency | Trade-off akurasi vs latency (eksperimen X1) |
+| D3 | Ukuran model Whisper | Two-pass, `int8` di CPU: `base` untuk partial, `small` untuk final. Konsekuensinya, latency final sekitar 2,8 s (di atas target NFR-02 2 s) dan dibahas sebagai trade-off. GPU dicatat sebagai future improvement | Trade-off akurasi vs latency (eksperimen X1) |
 | D4 | Framework UI | FastAPI (backend + WebSocket) dan React + Tailwind CSS (frontend, Vite) | Bagian 7.1, 9.1, 9.2 |
 | D5 | Target user | Notulis atau sekretaris dari organisasi mahasiswa mana pun, tidak terikat satu organisasi | Bagian 3.1, rekrutmen user testing |
 | D6 | Mikrofon | Mic bawaan laptop | Eksperimen E3 dan E4, risiko noise ketikan (Bagian 15) |

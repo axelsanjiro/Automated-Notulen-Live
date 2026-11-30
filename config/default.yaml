@@ -17,7 +17,10 @@ vad:
   max_utterance_s: 15
 
 asr:
-  model: base               # D3: default aman untuk CPU. Naik ke small hanya jika X1 memenuhi NFR-01/02
+  model: base               # model partial (preview cepat). D3: aman untuk CPU
+  final_model: small        # model final (teks notulen). null = sama dengan model. Two-pass, lihat Bagian 8.4
+  final_model_min_s: 1.5    # utterance lebih pendek dari ini difinalkan dengan model partial (lebih cepat)
+  final_backlog_fallback: 2 # jika >= N final mengantre, pakai model partial supaya antrean tidak menumpuk
   device: cpu               # D2: cpu (default) / cuda (opsional, MX450)
   compute_type: int8        # int8 untuk cpu, float16 untuk cuda
   cpu_threads: 0            # 0 = default CTranslate2
@@ -25,6 +28,10 @@ asr:
   partial_step_s: 0.8
   partial_beam_size: 1
   final_beam_size: 5
+  # Temperature fallback: Whisper mengulang decode dengan temperature berikutnya jika hasil kurang yakin.
+  # Default faster-whisper sampai 6 kali (0.0-1.0), membuat latency melonjak. Dibatasi untuk real-time.
+  partial_temperatures: [0.0]
+  final_temperatures: [0.0, 0.4]
   condition_on_previous_text: false
   without_timestamps: false # true + initial_prompt terbukti memotong teks setelah kalimat pertama (uji 30-11)
   no_speech_threshold: 0.6
@@ -44,6 +51,9 @@ speaker:
   margin: 0.05
   provisional_min_s: 1.5    # FR-21
   short_utterance_s: 0.8
+  inherit_max_gap_s: 1.5    # jeda maksimum ke tetangga untuk relabel berdasarkan konteks
+  relabel_max_s: 2.0        # utterance Unknown sependek ini diberi label dari pembicara di sekitarnya
+  similar_profile_warn: 0.6 # FR-04: peringatan jika dua profil semirip ini
 
 transcript:
   merge_same_speaker_gap_s: 1.5   # hanya untuk tampilan (Bagian 8.7)
@@ -52,6 +62,7 @@ storage:
   data_dir: data
   sessions_dir: data/sessions
   enroll_dir: data/enroll
+  profiles_dir: data/profiles
 
 server:
   host: 127.0.0.1

@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DialogView from './components/DialogView'
+import EnrollPanel from './components/EnrollPanel'
+import NotulenEditor from './components/NotulenEditor'
 import StatusBar from './components/StatusBar'
 import { useSession } from './hooks/useSession'
 
 // Contoh data untuk melihat tampilan tanpa backend: buka http://localhost:5173/?demo
 const DEMO_LINES = [
-  { type: 'final', utt_id: 1, speaker: 'Andi', text: 'Oke jadi untuk minggu depan kita bagi tugas ya.', audio_start: 134 },
-  { type: 'final', utt_id: 2, speaker: 'Budi', text: 'Aku bisa handle bagian slide, tapi butuh datanya dulu.', audio_start: 139 },
+  { type: 'final', utt_id: 1, speaker: 'Andi', speaker_final: true, text: 'Oke jadi untuk minggu depan kita bagi tugas ya.', audio_start: 134 },
+  { type: 'final', utt_id: 2, speaker: 'Budi', speaker_final: true, text: 'Aku bisa handle bagian slide, tapi butuh datanya dulu.', audio_start: 139 },
   { type: 'partial', utt_id: 3, speaker: 'Citra', speaker_final: false, committed: 'Datanya aku kirim besok', tentative: 'pagi', audio_start: 145 },
 ]
 
@@ -24,12 +26,18 @@ function Button({ children, primary = false, ...props }) {
 }
 
 export default function App() {
-  const { connected, status, lines, sessionId, error, send } = useSession()
+  const { connected, status, lines, sessionId, profiles, enroll, notice, send } = useSession()
   const demo = new URLSearchParams(window.location.search).has('demo')
   const shown = demo ? DEMO_LINES : lines
   const running = RUNNING.includes(status.state)
   const recording = status.state === 'listening' || status.state === 'speech'
-  const canStart = connected && (status.state === 'idle' || status.state === 'stopped')
+  const canStart = connected && enroll === null && (status.state === 'idle' || status.state === 'stopped')
+  const editing = !demo && status.state === 'stopped' && sessionId  // setelah Stop: edit dan export
+
+  // Peserta yang ikut rapat. Default: semua profil. Profil baru otomatis ikut.
+  const [excluded, setExcluded] = useState([])
+  const selected = profiles.profiles.map((p) => p.name).filter((n) => !excluded.includes(n))
+  const toggle = (name) => setExcluded((ex) => (ex.includes(name) ? ex.filter((n) => n !== name) : [...ex, name]))
 
   // Auto-scroll ke baris terbaru.
   const bottomRef = useRef(null)
@@ -39,7 +47,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="mx-auto flex h-screen max-w-4xl flex-col gap-4 p-6">
+      <div className="mx-auto flex h-screen max-w-6xl flex-col gap-4 p-6">
         <header className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-slate-900">Notulen Live</h1>
@@ -51,27 +59,43 @@ export default function App() {
           </span>
         </header>
 
-        {error && (
-          <div className="rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+        {notice && (
+          <div className={`rounded border px-4 py-2 text-sm ${notice.kind === 'error'
+            ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>
+            {notice.text}
+          </div>
         )}
 
-        <main className="flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <DialogView lines={shown} />
-          <div ref={bottomRef} />
-        </main>
-
-        <footer className="flex flex-wrap items-center justify-between gap-3">
-          <StatusBar status={status} />
-          <div className="flex gap-2">
-            <Button primary onClick={() => send('start')} disabled={!canStart}>Start</Button>
-            {status.state === 'paused' ? (
-              <Button onClick={() => send('resume')} disabled={!connected}>Resume</Button>
-            ) : (
-              <Button onClick={() => send('pause')} disabled={!connected || !running}>Pause</Button>
-            )}
-            <Button onClick={() => send('stop')} disabled={!connected || !running}>Stop</Button>
+        <div className="flex min-h-0 flex-1 gap-4">
+          <div className="w-72 shrink-0 overflow-y-auto">
+            <EnrollPanel profiles={profiles} enroll={enroll} disabled={!connected || running || status.state === 'loading'}
+              selected={selected} onToggle={toggle} send={send} />
           </div>
-        </footer>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <main className="flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+              {editing ? (
+                <NotulenEditor sessionId={sessionId} profileNames={profiles.profiles.map((p) => p.name)} />
+              ) : (
+                <DialogView lines={shown} />
+              )}
+              <div ref={bottomRef} />
+            </main>
+
+            <footer className="flex flex-wrap items-center justify-between gap-3">
+              <StatusBar status={status} />
+              <div className="flex gap-2">
+                <Button primary onClick={() => send('start', { participants: selected })} disabled={!canStart}>Start</Button>
+                {status.state === 'paused' ? (
+                  <Button onClick={() => send('resume')} disabled={!connected}>Resume</Button>
+                ) : (
+                  <Button onClick={() => send('pause')} disabled={!connected || !running}>Pause</Button>
+                )}
+                <Button onClick={() => send('stop')} disabled={!connected || !running}>Stop</Button>
+              </div>
+            </footer>
+          </div>
+        </div>
       </div>
     </div>
   )

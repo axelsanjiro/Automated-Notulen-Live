@@ -1,0 +1,60 @@
+=== base / prompt | decode final rata-rata 0.82 s, maks 2.41 s
+   1. Halo, namasanya Udin. Kamu namanya Shapa.
+   2. Aku memaiknya UD.
+   3. Hello, Hello Test Test 123.
+   4. What's your name? My name is Axel.
+   5. Nice to meet you.
+   6. Okay, bye, bye.
+   7. Halo, namanya saya adalah Superman.
+   8. follow some pseudin.
+   9. Halo, nama saya adalah Excel San Jiroyang.
+  10. Nama kamu siapa?
+  11. Namah aku budi.
+  12. Okay, bye-bye.
+  13. pada hari minggu kuturut ayah ke kota.
+  14. naik, belman istimewa.
+=== base / no-prompt | decode final rata-rata 0.69 s, maks 1.20 s
+   1. Halo, namasanya Udin, kamu namanya Shepa
+   2. Aku namanya UD
+   3. Halo, Halo Testes 1, 2, 3
+   4. What's your name? My name is Axel.
+   5. Nice to meet you
+   6. Oke, bye-bye
+   7. Halo, namanya adalah Superman
+   8. Halo sampe sudiin
+   9. Halo, nama saya adalah Excel Sanji Royang.
+  10. Nama kamu siapa?
+  11. Nama aku Buddy
+  12. Okay, bye-bye
+  13. pada hari minggu kuturut ayah kekota.
+  14. Naik, Belman istimewa
+=== small / prompt | decode final rata-rata 2.11 s, maks 2.36 s
+   1. Halo, nama saya Udin. Kamu namanya siapa?
+   2. Aku namanya Udi.
+   3. halo, halo, test test, satu, dua, tiga
+   4. What's your name? My name is Axel.
+   5. Nice to meet you.
+   6. OKe Dan, bye bye.
+   7. Halo, nama saya adalah SuperMate.
+   8. Halo, Sam Sudin.
+   9. Halo, nama saya adalah Excel Sanjiroyang.
+  10. Nama kamu siapa?
+  11. Nama aku, Budi.
+  12. Oke Dan, bye bye.
+  13. pada hari minggu aku turut ayah ke kota
+  14. naik delman istimewa
+=== small / no-prompt | decode final rata-rata 2.48 s, maks 7.45 s
+   1. Halo, nama saya Udin, kamu namanya siapa?
+   2. Aku namanya Udi
+   3. Halo, halo, test test. 1, 2, 3.
+   4. Bagaimana namanya? Nama saya Axel
+   5. Selamat jumpa!
+   6. OKe Dan, Bye Bye
+   7. Halo, nama saya adalah SuperMate
+   8. Halo, Sam Sudin.
+   9. Halo, nama saya adalah Excel Sanjiroyang.
+  10. Nama kamu siapa?
+  11. nama aku Budi
+  12. Oke Dan, bye bye.
+  13. pada hari minggu aku turut ayah ke kota
+  14. naik delman istimewa

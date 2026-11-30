@@ -10,11 +10,11 @@ Requirements lengkap, pipeline, dan rencana eksperimen: [`docs/Requirements_Notu
 |---|---|
 | Config (`config/default.yaml`) | Selesai, berisi nilai awal dari requirements |
 | Benchmark kecepatan ASR (`scripts/benchmark_asr.py`) | Selesai, bisa dipakai |
-| Audio capture (mic + replay), VAD, streaming ASR, recorder | Selesai, diuji dengan replay rekaman |
+| Audio capture (mic + replay), VAD, streaming ASR two-pass (`base` partial, `small` final), recorder | Selesai, diuji dengan mic dan replay rekaman |
 | Backend FastAPI + WebSocket (`app/server.py`) | Selesai: start/pause/resume/stop, event partial/final/status |
 | Frontend React + Tailwind (`frontend/`) | Transkrip live, status, latency, RTF, tombol kontrol |
-| Kalibrasi dan identifikasi speaker | Belum (`speaker/identify.py` sudah berisi logika pencocokan) |
-| Edit dan export notulen | Belum |
+| Kalibrasi dan identifikasi speaker (ECAPA) | Selesai: kalibrasi dari UI/terminal, label sementara + final, relabel utterance pendek dari konteks |
+| Edit dan export notulen | Selesai: setelah Stop, edit teks/nama/judul, tandai poin penting, unduh .md/.txt/.docx. Teks asli tetap di log untuk evaluasi |
 | Script evaluasi (`eval/`) | Kerangka |
 
 ## Setup
@@ -77,6 +77,15 @@ python scripts/live_transcribe.py --replay rekaman.wav  # putar file dengan ritm
 ```
 
 Audio dan log event setiap sesi tersimpan di `data/sessions/<id>/`.
+
+### Kalibrasi suara lewat terminal
+
+```powershell
+python scripts/enroll.py --name Andi --record 15   # rekam dari mikrofon
+python scripts/enroll.py --name Andi --wav andi.wav # dari file
+python scripts/enroll.py --list
+python scripts/live_transcribe.py --mic --all-profiles
+```
 
 ### Aplikasi (mode development)
 
