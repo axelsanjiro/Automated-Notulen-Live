@@ -2,7 +2,7 @@
 
 Aplikasi notulen rapat real-time. Aplikasi menampilkan transkrip saat orang sedang bicara, memberi label siapa yang bicara lewat kalibrasi suara, lalu notulennya bisa diedit dan diekspor. Semua model berjalan **lokal** di laptop, tanpa external Speech Recognition API.
 
-Final project COMP6822001 Speech Recognition. Requirements lengkap, penjelasan pipeline, dan rencana eksperimen ada di [`docs/Requirements_Notulen_Live.md`](docs/Requirements_Notulen_Live.md).
+Final project COMP6822001 Speech Recognition. Requirements dan rencana eksperimen ada di [`docs/Requirements_Notulen_Live.md`](docs/Requirements_Notulen_Live.md). Penjelasan cara kerja setiap tahap pipeline (model, tujuan, alasan, dan hasil uji) ada di [`docs/Penjelasan_Pipeline.md`](docs/Penjelasan_Pipeline.md).
 
 | Komponen | Model / library |
 |---|---|
