@@ -40,7 +40,7 @@ export default function EnrollPanel({ profiles, enroll, disabled, selected, onTo
                 kualitas {p.quality.toFixed(2)}
               </span>
               <button onClick={() => send('delete_profile', { name: p.name })} disabled={disabled}
-                className="text-slate-400 hover:text-red-600 disabled:opacity-40" title="Hapus profil">✕</button>
+                className="px-1 text-slate-400 hover:text-red-600 disabled:opacity-40" title="Hapus profil">✕</button>
             </span>
           </li>
         ))}
@@ -54,10 +54,11 @@ export default function EnrollPanel({ profiles, enroll, disabled, selected, onTo
       <form onSubmit={startEnroll} className="flex flex-col gap-2 border-t border-slate-100 pt-4">
         <h3 className="text-sm font-medium text-slate-700">Kalibrasi peserta baru</h3>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama peserta" maxLength={30}
-          disabled={disabled || recording} className="rounded border border-slate-300 px-3 py-1.5 text-sm" />
+          disabled={disabled || recording} className="rounded border border-slate-300 px-3 py-1.5 text-base md:text-sm" />
+        {/* text-base di HP: Safari iOS otomatis zoom kalau ukuran font input < 16 px */}
         <div className="flex items-center gap-2">
           <select value={seconds} onChange={(e) => setSeconds(Number(e.target.value))} disabled={disabled || recording}
-            className="rounded border border-slate-300 px-2 py-1.5 text-sm">
+            className="rounded border border-slate-300 px-2 py-1.5 text-base md:text-sm">
             {[5, 10, 15, 20, 30].map((s) => <option key={s} value={s}>{s} detik</option>)}
           </select>
           <button type="submit" disabled={disabled || recording || !name.trim()}

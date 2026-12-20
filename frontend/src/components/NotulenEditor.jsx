@@ -58,7 +58,7 @@ export default function NotulenEditor({ sessionId, profileNames }) {
       <div className="flex flex-wrap items-center gap-2">
         <input value={data.title} onChange={(e) => { setData({ ...data, title: e.target.value }); setDirty(true) }}
           placeholder="Judul rapat" maxLength={120}
-          className="min-w-64 flex-1 rounded border border-slate-300 px-3 py-1.5 font-semibold" />
+          className="w-full rounded border border-slate-300 px-3 py-1.5 font-semibold sm:w-auto sm:min-w-64 sm:flex-1" />
         <button onClick={save} disabled={!dirty || saving}
           className="rounded bg-slate-900 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-40">
           {saving ? 'Menyimpan...' : dirty ? 'Simpan' : 'Tersimpan'}
@@ -75,20 +75,22 @@ export default function NotulenEditor({ sessionId, profileNames }) {
       {data.lines.length === 0 && <p className="text-sm text-slate-400">Tidak ada transkrip di sesi ini.</p>}
       <ul className="space-y-2">
         {data.lines.map((ln, i) => (
-          <li key={ln.utt_id} className={`flex items-start gap-2 rounded p-1 ${ln.important ? 'bg-amber-50' : ''}`}>
+          // HP: baris atas = waktu, ★, pembicara, hapus. Teks di bawahnya selebar layar.
+          <li key={ln.utt_id} className={`flex flex-wrap items-start gap-2 rounded p-1 sm:flex-nowrap ${ln.important ? 'bg-amber-50' : ''}`}>
             <span className="w-16 shrink-0 pt-1.5 font-mono text-xs text-slate-400">{clock(data.started_at, ln.audio_start)}</span>
             <button onClick={() => update(i, { important: !ln.important })} title="Tandai poin penting"
               className={`pt-1 text-lg leading-none ${ln.important ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}`}>★</button>
-            <div className="flex shrink-0 flex-col items-start gap-1 pt-0.5">
+            <div className="flex shrink-0 items-center gap-1 pt-0.5 sm:flex-col sm:items-start">
               <SpeakerBadge name={ln.speaker || 'Unknown'} />
               <select value={ln.speaker || 'Unknown'} onChange={(e) => update(i, { speaker: e.target.value })}
-                className="rounded border border-slate-200 text-xs">
+                className="rounded border border-slate-200 text-base sm:text-xs">
                 {names.map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
             <textarea value={ln.text} onChange={(e) => update(i, { text: e.target.value })} rows={Math.max(1, Math.ceil(ln.text.length / 70))}
-              className="flex-1 resize-y rounded border border-transparent px-2 py-1 leading-relaxed hover:border-slate-200 focus:border-slate-300" />
-            <button onClick={() => remove(i)} title="Hapus baris" className="pt-1 text-slate-300 hover:text-red-600">✕</button>
+              className="order-last min-w-0 basis-full resize-y rounded border border-slate-200 px-2 py-1 leading-relaxed
+                hover:border-slate-200 focus:border-slate-300 sm:order-none sm:basis-auto sm:flex-1 sm:border-transparent" />
+            <button onClick={() => remove(i)} title="Hapus baris" className="ml-auto px-1 pt-1 text-slate-300 hover:text-red-600 sm:ml-0">✕</button>
           </li>
         ))}
       </ul>

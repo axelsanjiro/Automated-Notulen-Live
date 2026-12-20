@@ -70,15 +70,17 @@ function MainApp({ connected, status, lines, sessionId, profiles, enroll, notice
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [shown])
 
+  // HP: semua bagian disusun atas-bawah dan halaman di-scroll biasa, tombol kontrol menempel di bawah layar.
+  // Layar md ke atas (>= 768 px): panel kiri + transkrip berdampingan setinggi layar, transkrip di-scroll sendiri.
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="mx-auto flex h-screen max-w-6xl flex-col gap-4 p-6">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Notulen Live</h1>
-            {sessionId && <p className="text-xs text-slate-400">Sesi {sessionId}</p>}
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 p-3 md:h-screen md:gap-4 md:p-6">
+        <header className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold text-slate-900 md:text-xl">Notulen Live</h1>
+            {sessionId && <p className="truncate text-xs text-slate-400">Sesi {sessionId}</p>}
           </div>
-          <span className={`flex items-center gap-2 text-sm ${recording ? 'text-red-600' : 'text-slate-400'}`}>
+          <span className={`flex shrink-0 items-center gap-2 text-sm ${recording ? 'text-red-600' : 'text-slate-400'}`}>
             <span className={`h-2.5 w-2.5 rounded-full ${recording ? 'animate-pulse bg-red-600' : 'bg-slate-300'}`} />
             {recording ? 'Recording' : status.state === 'paused' ? 'Paused' : connected ? 'Tidak merekam' : 'Offline'}
           </span>
@@ -91,25 +93,27 @@ function MainApp({ connected, status, lines, sessionId, profiles, enroll, notice
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 gap-4">
-          <div className="w-72 shrink-0 overflow-y-auto">
+        <div className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:flex-row md:gap-4">
+          <div className="w-full md:w-72 md:shrink-0 md:overflow-y-auto">
             <EnrollPanel profiles={profiles} enroll={enroll} disabled={!connected || running || status.state === 'loading'}
               selected={selected} onToggle={toggle} send={send} onEnroll={startEnroll} />
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <main className="flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex min-w-0 flex-col gap-3 md:flex-1 md:gap-4">
+            <main className="min-h-64 rounded-lg border border-slate-200 bg-white p-3 shadow-sm md:flex-1 md:overflow-y-auto md:p-5">
               {editing ? (
                 <NotulenEditor sessionId={sessionId} profileNames={profiles.profiles.map((p) => p.name)} />
               ) : (
                 <DialogView lines={shown} />
               )}
-              <div ref={bottomRef} />
+              {/* scroll-mb: baris terakhir tidak tertutup tombol yang menempel di bawah layar HP */}
+              <div ref={bottomRef} className="scroll-mb-32 md:scroll-mb-0" />
             </main>
 
-            <footer className="flex flex-wrap items-center justify-between gap-3">
+            <footer className="sticky bottom-0 -mx-3 flex flex-col gap-2 border-t border-slate-200 bg-slate-50/95 px-3 py-2 backdrop-blur
+              md:static md:mx-0 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-0 md:bg-transparent md:p-0">
               <StatusBar status={status} />
-              <div className="flex gap-2">
+              <div className="grid grid-cols-3 gap-2 md:flex">
                 <Button primary onClick={() => startSession(selected)} disabled={!canStart}>Start</Button>
                 {status.state === 'paused' ? (
                   <Button onClick={() => send('resume')} disabled={!connected}>Resume</Button>

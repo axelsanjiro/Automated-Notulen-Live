@@ -18,10 +18,11 @@ export default function DialogView({ lines }) {
       {lines.map((line) => {
         const isFinal = line.type === 'final'
         return (
-          <li key={line.utt_id} className="flex items-start gap-3">
+          // HP: waktu + nama di satu baris, teks di bawahnya. Layar sm ke atas: semuanya satu baris.
+          <li key={line.utt_id} className="flex flex-wrap items-start gap-x-3 gap-y-1 sm:flex-nowrap">
             <span className="w-12 shrink-0 pt-0.5 font-mono text-xs text-slate-400">{formatTime(line.audio_start)}</span>
             {line.speaker && <SpeakerBadge name={line.speaker} provisional={!isFinal && !line.speaker_final} />}
-            <p className="leading-relaxed text-slate-900">
+            <p className="min-w-0 basis-full break-words leading-relaxed text-slate-900 sm:flex-1 sm:basis-auto">
               {isFinal ? line.text : line.committed}{' '}
               {!isFinal && <span className="text-slate-400">{line.tentative}</span>}
             </p>
