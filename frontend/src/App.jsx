@@ -25,8 +25,33 @@ function Button({ children, primary = false, ...props }) {
   )
 }
 
+function CenterCard({ children }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 className="mb-4 text-xl font-bold text-slate-900">Notulen Live</h1>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
-  const { connected, status, lines, sessionId, profiles, enroll, notice, send } = useSession()
+  const session = useSession()
+  if (session.busy) {
+    return (
+      <CenterCard>
+        <p className="text-sm text-slate-600">
+          Server sedang dipakai orang lain. Hanya satu orang yang bisa mencoba dalam satu waktu.
+          Halaman ini akan tersambung otomatis begitu server kosong.
+        </p>
+      </CenterCard>
+    )
+  }
+  return <MainApp {...session} />
+}
+
+function MainApp({ connected, status, lines, sessionId, profiles, enroll, notice, send, startSession, startEnroll }) {
   const demo = new URLSearchParams(window.location.search).has('demo')
   const shown = demo ? DEMO_LINES : lines
   const running = RUNNING.includes(status.state)
@@ -69,7 +94,7 @@ export default function App() {
         <div className="flex min-h-0 flex-1 gap-4">
           <div className="w-72 shrink-0 overflow-y-auto">
             <EnrollPanel profiles={profiles} enroll={enroll} disabled={!connected || running || status.state === 'loading'}
-              selected={selected} onToggle={toggle} send={send} />
+              selected={selected} onToggle={toggle} send={send} onEnroll={startEnroll} />
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -85,7 +110,7 @@ export default function App() {
             <footer className="flex flex-wrap items-center justify-between gap-3">
               <StatusBar status={status} />
               <div className="flex gap-2">
-                <Button primary onClick={() => send('start', { participants: selected })} disabled={!canStart}>Start</Button>
+                <Button primary onClick={() => startSession(selected)} disabled={!canStart}>Start</Button>
                 {status.state === 'paused' ? (
                   <Button onClick={() => send('resume')} disabled={!connected}>Resume</Button>
                 ) : (

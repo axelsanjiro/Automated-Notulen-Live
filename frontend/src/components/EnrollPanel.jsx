@@ -7,7 +7,7 @@ const READING_TEXT =
   'seperti saat sedang rapat bersama teman-teman.'
 
 // Kalibrasi suara peserta (FR-02, FR-03, FR-04) dan pilihan peserta rapat.
-export default function EnrollPanel({ profiles, enroll, disabled, selected, onToggle, send }) {
+export default function EnrollPanel({ profiles, enroll, disabled, selected, onToggle, send, onEnroll }) {
   const [name, setName] = useState('')
   const [seconds, setSeconds] = useState(15)
   const recording = enroll !== null
@@ -17,7 +17,7 @@ export default function EnrollPanel({ profiles, enroll, disabled, selected, onTo
 
   const startEnroll = (e) => {
     e.preventDefault()
-    if (name.trim()) send('enroll', { name: name.trim(), seconds })
+    if (name.trim()) onEnroll(name.trim(), seconds)
   }
 
   return (
